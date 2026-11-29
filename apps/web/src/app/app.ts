@@ -1,11 +1,15 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { VehicleApiService } from './core/vehicle-api.service';
+import { VehicleList } from './features/vehicle-list/vehicle-list';
 
 @Component({
-  imports: [],
   selector: 'app-root',
-  styleUrl: './app.css',
+  imports: [VehicleList],
   templateUrl: './app.html',
+  styleUrl: './app.css',
 })
 export class App {
-  protected readonly title = signal('web');
+  private readonly api = inject(VehicleApiService);
+  protected readonly vehicles = toSignal(this.api.getAll(), { initialValue: [] });
 }
