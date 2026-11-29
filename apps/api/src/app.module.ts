@@ -1,14 +1,17 @@
 import { Module } from '@nestjs/common';
+import { ListVehiclesUseCase } from './application/use-cases/list-vehicles.use-case';
 import { RegisterPositionUseCase } from './application/use-cases/register-position.use-case';
-import { POSITION_REPOSITORY } from './domain/repositories/position.repository';
-import { InMemoryPositionRepository } from './infrastructure/persistence/in-memory-position.repository';
+import { VEHICLE_REPOSITORY } from './domain/repositories/vehicle.repository';
+import { InMemoryVehicleRepository } from './infrastructure/persistence/in-memory-vehicle.repository';
 import { GpsController } from './presentation/controllers/gps.controller';
+import { VehiclesController } from './presentation/controllers/vehicles.controller';
 
 @Module({
-  controllers: [GpsController],
+  controllers: [GpsController, VehiclesController],
   providers: [
     RegisterPositionUseCase,
-    { provide: POSITION_REPOSITORY, useClass: InMemoryPositionRepository },
+    ListVehiclesUseCase,
+    { provide: VEHICLE_REPOSITORY, useClass: InMemoryVehicleRepository },
   ],
 })
 export class AppModule {}
