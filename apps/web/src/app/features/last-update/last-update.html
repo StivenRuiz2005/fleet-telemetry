@@ -1,0 +1,10 @@
+<p class="last-update">
+  @if (secondsAgo() === null) {
+    Cargando...
+  } @else {
+    Última actualización: hace {{ secondsAgo() }} {{ secondsAgo() === 1 ? 'segundo' : 'segundos' }}
+  }
+  @if (error()) {
+    <span class="error"> · Sin conexión con el servidor, reintentando...</span>
+  }
+</p>

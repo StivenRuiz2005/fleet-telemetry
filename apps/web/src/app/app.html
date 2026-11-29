@@ -1,5 +1,6 @@
 <main>
   <h1>Monitoreo de flota</h1>
-  <app-vehicle-map [vehicles]="vehicles()" />
-  <app-vehicle-list [vehicles]="vehicles()" />
+  <app-last-update [lastUpdate]="store.lastUpdate()" [error]="store.error()" />
+  <app-vehicle-map [vehicles]="store.vehicles()" />
+  <app-vehicle-list [vehicles]="store.vehicles()" />
 </main>
