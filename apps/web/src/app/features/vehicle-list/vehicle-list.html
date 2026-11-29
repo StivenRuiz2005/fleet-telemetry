@@ -1,0 +1,26 @@
+@if (vehicles().length === 0) {
+  <p class="empty">No hay vehículos reportando todavía.</p>
+} @else {
+  <table>
+    <thead>
+      <tr>
+        <th>Vehículo</th>
+        <th>Estado</th>
+        <th>Última transmisión</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (vehicle of vehicles(); track vehicle.vehicle_id) {
+        <tr>
+          <td>{{ vehicle.vehicle_id }}</td>
+          <td>
+            <span class="badge" [class]="'badge ' + statusClass(vehicle.status)">
+              {{ vehicle.status }}
+            </span>
+          </td>
+          <td>{{ vehicle.last_seen | date: 'mediumTime' }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}
