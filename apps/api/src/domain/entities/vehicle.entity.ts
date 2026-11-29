@@ -3,14 +3,16 @@ import { VehicleStatus } from './vehicle-status';
 
 const NO_SIGNAL_AFTER_MS = 2 * 60 * 1000;
 const MOVEMENT_WINDOW_MS = 60 * 1000;
+const HISTORY_RETENTION_MS = NO_SIGNAL_AFTER_MS;
 
 export class Vehicle {
-  private readonly positions: Position[] = [];
+  private positions: Position[] = [];
 
   constructor(public readonly id: string) {}
 
   addPosition(position: Position): void {
     this.positions.push(position);
+    this.discardStalePositions(position.receivedAt);
   }
 
   get lastPosition(): Position | undefined {
@@ -38,6 +40,13 @@ export class Vehicle {
       (p) =>
         p.receivedAt.getTime() >= windowStart &&
         (p.lat !== last.lat || p.lng !== last.lng),
+    );
+  }
+
+  private discardStalePositions(reference: Date): void {
+    const cutoff = reference.getTime() - HISTORY_RETENTION_MS;
+    this.positions = this.positions.filter(
+      (p) => p.receivedAt.getTime() >= cutoff,
     );
   }
 }
