@@ -1,0 +1,14 @@
+.map {
+  height: 420px;
+  width: 100%;
+  border-radius: 8px;
+}
+
+:host ::ng-deep .vehicle-marker span {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
+}
