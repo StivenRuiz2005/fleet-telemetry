@@ -3,6 +3,7 @@ import { Component, DestroyRef, computed, inject, input, signal } from '@angular
 @Component({
   selector: 'app-last-update',
   templateUrl: './last-update.html',
+  styleUrl: './last-update.css',
 })
 export class LastUpdate {
   readonly lastUpdate = input<Date | null>(null);
