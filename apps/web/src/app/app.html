@@ -1,6 +1,17 @@
-<main>
-  <h1>Monitoreo de flota</h1>
+<header class="topbar">
+  <div class="brand">
+    <h1>Monitoreo de flota</h1>
+  </div>
   <app-last-update [lastUpdate]="store.lastUpdate()" [error]="store.error()" />
-  <app-vehicle-map [vehicles]="store.vehicles()" />
-  <app-vehicle-list [vehicles]="store.vehicles()" />
+</header>
+
+<main class="layout">
+  <section class="card map-card">
+    <app-vehicle-map [vehicles]="store.vehicles()" />
+  </section>
+
+  <section class="card list-card">
+    <h2>Vehículos</h2>
+    <app-vehicle-list [vehicles]="store.vehicles()" />
+  </section>
 </main>

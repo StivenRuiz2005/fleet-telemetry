@@ -2,6 +2,7 @@
   @if (secondsAgo() === null) {
     Cargando...
   } @else {
+    <span class="dot"></span>
     Última actualización: hace {{ secondsAgo() }} {{ secondsAgo() === 1 ? 'segundo' : 'segundos' }}
   }
   @if (error()) {
