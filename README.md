@@ -4,7 +4,7 @@ Prototipo funcional de un sistema que recibe coordenadas GPS de vehículos, calc
 
 Hecho para la prueba técnica de JUNIOR Fullstack Developer.
 
-- **Video de sustentación:** [PENDIENTE]
+- **Video de sustentación:** https://youtu.be/wjYxvdATo0o
 - **Repositorio:** https://github.com/StivenRuiz2005/fleet-telemetry
 
 ---
@@ -31,7 +31,7 @@ docker compose up --build
 
 Levanta la API, el panel web y el simulador. Después abre **http://localhost:4200**.
 
-Ten en cuenta que el vehículo detenido tarda un poco más de un minuto en aparecer como "Detenido", porque la regla exige un minuto sin cambio de coordenadas.
+Al arrancar, VH-002 aparece como "Detenido" desde el primer dato, porque repite siempre la misma coordenada. VH-003 deja de transmitir a propósito, así que el estado "Sin señal" aparece pasados unos 3 minutos desde que arrancó el simulador.
 
 ### Opción 2: sin Docker
 
@@ -81,6 +81,8 @@ curl -X POST http://localhost:3000/gps \
 | Sin señal     | No se recibe nada del vehículo hace más de 2 minutos             |
 | En movimiento | Llegaron coordenadas distintas en los últimos 60 segundos        |
 | Detenido      | Hay señal, pero la coordenada no cambió durante el último minuto |
+
+> **Simplificación conocida:** el enunciado define "Detenido" como la misma coordenada durante más de 1 minuto. Mi implementación lo aproxima como "no hubo cambios de coordenada en el último minuto", así que un vehículo recién creado aparece como Detenido sin haber esperado un minuto. Una versión más estricta guardaría desde cuándo lleva quieto.
 
 ---
 
@@ -202,11 +204,10 @@ Usé **Claude (de Anthropic)** a través de su chat web como asistente durante t
 
 ### 2. ¿Para qué tareas me apoyé en la IA?
 
-- **Planificación:** dividir el trabajo en fases, definir la estructura del monorepo y la estrategia de ramas y commits.
-- **Arquitectura:** proponer las capas de la arquitectura limpia y explicarme por qué cada dependencia apunta hacia adentro.
+- **Arquitectura:** proponer las capas de la arquitectura limpia y basado en eso elegir mi esquema de trabajo.
 - **Código base:** primeras versiones del backend, el simulador, el frontend y los Dockerfiles, que luego fui probando y ajustando.
-- **Tests:** estructura de los tests unitarios y e2e.
-- **Diagnóstico de errores:** interpretar mensajes de compilación, de Jest y del navegador.
+- **Tests:** estructura de los tests unitarios y e2e del backend, y los specs del frontend.
+- **Diagnóstico de errores:** interpretar mensajes de compilación, de Jest y del navegador. Este fue el punto donde mas me aporto la IA, en interpretacion de errores y encontrar algunos fallos logicos.
 - **Diseño visual:** el CSS del panel final.
 
 Fui avanzando paso a paso, pidiendo que me explicara cada decisión que me recomendara, y probé cada paso antes de pasar al siguiente. Las decisiones de qué usar (por ejemplo, almacenamiento en memoria o polling en lugar de SSE) las tomé yo después de discutir las alternativas.
@@ -219,8 +220,7 @@ Al correr `npm run api:test` me salió un error de ruta (`jest/bin/jest.js` no e
 El problema de fondo era que NestJS 12 se publica solo como ESM, y Jest necesita ese modo para cargarlo. Lo corregí volviendo al script original con la ruta ajustada: `node --experimental-vm-modules ../../node_modules/jest/bin/jest.js`. Los 22 tests pasaron. La lección fue que "arreglar el error que se ve" puede esconder el error real, y que hay que ejecutar y leer la salida completa antes de dar algo por resuelto.
 
 **Segundo error: el panel no se refrescaba aunque el polling funcionaba.**
-La IA me dio los cambios del polling repartidos entre `app.ts` y `app.html`, y en mi `app.html` quedó una línea de la versión anterior (`[vehicles]="vehicles()"`) en lugar de `store.vehicles()`. El contador de actualización sí se reiniciaba (usaba `store`), pero la tabla y el mapa se quedaban congelados porque leían una señal vieja que consultaba la API una sola vez. Lo encontré con una prueba de aislamiento: puse un bloque temporal que mostraba el JSON del store y comparé con lo que recibían los componentes hijos. Aprendí que el template y la clase del componente deben cambiar juntos, y que conviene aislar el punto exacto donde se pierde el dato en vez de adivinar.
-
+La IA me dio los cambios del polling repartidos entre `app.ts` y `app.html`, y en mi `app.html` quedó una línea de la versión anterior (`[vehicles]="vehicles()"`) en lugar de `store.vehicles()`. El contador de actualización sí se reiniciaba (usaba `store`), pero la tabla y el mapa se quedaban congelados porque leían una señal vieja que consultaba la API una sola vez. Lo encontré con una prueba de aislamiento: puse un bloque temporal que mostraba el JSON del store y comparé con lo que recibían los componentes hijos.
 **Otros ajustes menores:**
 
 - El asistente de creación de NestJS instaló paquetes opcionales que no necesitaba (`@nestjs/observe` y `@nestjs/mau`). Detecté que no se usaban en `src` y los desinstalé.
@@ -234,5 +234,6 @@ La IA me dio los cambios del polling repartidos entre `app.ts` y `app.html`, y e
 - Sustituir el polling por **SSE**, con la salvedad del estado calculado por tiempo.
 - Persistencia real (SQLite o Postgres) con una segunda implementación del repositorio.
 - URL de la API configurable por entorno en el frontend (hoy está fija en `localhost:3000`).
-- Tests del frontend, empezando por `VehicleStore`.
+- Tests del simulador.
+- Hacer que los tests del backend funcionen también en Node 20 y 22 (hoy requieren Node 24.9).
 - Autenticación del endpoint `POST /gps`.
