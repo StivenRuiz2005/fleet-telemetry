@@ -1,4 +1,4 @@
-FROM node:22-alpine
+FROM node:24-alpine
 WORKDIR /repo
 COPY package.json package-lock.json ./
 COPY apps/simulator/package.json apps/simulator/

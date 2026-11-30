@@ -2,10 +2,10 @@
 
 Prototipo funcional de un sistema que recibe coordenadas GPS de vehículos, calcula su estado en tiempo real (**En movimiento**, **Detenido** o **Sin señal**) y lo muestra en un panel web con mapa.
 
-Hecho para la prueba técnica de Fullstack Developer.
+Hecho para la prueba técnica de JUNIOR Fullstack Developer.
 
-- **Video de sustentación:** [LINK_DEL_VIDEO_EN_YOUTUBE]
-- **Repositorio:** https://github.com/[TU_USUARIO]/fleet-telemetry
+- **Video de sustentación:** [PENDIENTE]
+- **Repositorio:** https://github.com/StivenRuiz2005/fleet-telemetry
 
 ---
 
@@ -35,7 +35,7 @@ Ten en cuenta que el vehículo detenido tarda un poco más de un minuto en apare
 
 ### Opción 2: sin Docker
 
-Requiere Node 20 o superior.
+Requiere Node 24.9 o superior (`nvm use` lo selecciona con el `.nvmrc` incluido). Con Docker no hace falta instalar Node.
 
 ```bash
 npm install
@@ -146,13 +146,37 @@ Script independiente que solo habla HTTP, como lo haría un dispositivo real. No
 
 ## Tests
 
-22 tests, todos en el backend, que es donde está la lógica de negocio:
+40 tests en total: 22 en el backend y 18 en el frontend.
 
-- **8 unitarios del dominio:** los tres estados, el borde exacto de los 2 minutos y el descarte de posiciones antiguas.
-- **7 unitarios de casos de uso:** crear, listar, consultar y eliminar, incluyendo los errores.
+### Backend (22)
+
+La lógica de negocio vive aquí, así que es donde más pruebas hay.
+
+- **8 unitarios del dominio (`Vehicle`):** los tres estados, el borde exacto de los 2 minutos y el descarte de posiciones antiguas. La hora se pasa como parámetro, así que no hay que esperar minutos reales.
+- **7 unitarios de casos de uso:** crear, listar, consultar y eliminar, incluyendo los errores. Usan el repositorio en memoria real, sin mocks.
 - **7 e2e:** los códigos HTTP de la tabla del enunciado (201, 400 en tres variantes, 200, 404 y 204).
 
-El frontend y el simulador no tienen tests propios. Es una limitación conocida y una mejora pendiente (los más valiosos serían los de `VehicleStore`).
+### Frontend (18)
+
+- **`VehicleStore` (4):** guarda los datos, repite la consulta cada 5 segundos, sobrevive a un error del servidor conservando los últimos datos y no lanza una petición nueva mientras otra sigue pendiente.
+- **`VehicleList` (5):** mensaje de lista vacía, una tarjeta por vehículo y la clase de color correcta para cada estado.
+- **`VehicleMap` (3):** un marcador por vehículo, reutilización del marcador cuando se mueve y eliminación cuando el vehículo deja de reportar.
+- **`LastUpdate` (4):** estado "Cargando", conteo de segundos, singular de "1 segundo" y aviso de pérdida de conexión.
+- **`App` (2):** inicia el polling al crearse y muestra el título y la lista.
+
+### Cómo correrlos
+
+```bash
+npm run api:test                         # unitarios del backend
+npm run api:test:e2e                     # e2e del backend
+npm test --workspace=apps/web -- --watch=false   # frontend
+```
+
+Los tests del backend requieren Node 24.9 o superior, porque NestJS 12 es solo ESM y Jest necesita cargarlo con `require(esm)`. También muestran un `ExperimentalWarning` sobre "VM Modules", que es normal.
+
+### Qué no está cubierto
+
+El simulador no tiene tests propios: se valida ejecutándolo contra la API y observando las respuestas (201 y 400).
 
 ---
 
