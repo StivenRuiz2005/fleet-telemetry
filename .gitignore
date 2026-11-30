@@ -3,4 +3,6 @@ dist/
 .angular/
 coverage/
 .env
-.DS_Store*.tsbuildinfo
+
+.DS_Store
+*.tsbuildinfo
